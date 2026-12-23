@@ -38,7 +38,7 @@ jobs:
             label: windows
             stem: number-dungeon-windows
             ext: ".exe"
-          - os: macos-13
+          - os: macos-15-intel
             label: macos-intel
             stem: number-dungeon-macos-intel
             ext: ""
