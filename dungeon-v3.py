@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Number Dungeon v3 - a terminal roguelike.
 
-Standard library only (Python 3.9 or newer). Runs the same way in:
+Standard library only (Python 3.10 or newer). Runs the same way in:
   * Windows: cmd.exe, PowerShell, Windows Terminal
   * macOS:   Terminal, iTerm2, and any other shell
   * Linux:   any terminal emulator and shell
@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import List, Optional, Tuple
 
 VERSION = "3.0.0"
-MIN_PYTHON = (3, 9)
+MIN_PYTHON = (3, 10)
 MAX_FLOOR = 8
 SCORE_LIMIT = 10
 SCORE_PATH = Path.home() / ".number_dungeon_scores.json"

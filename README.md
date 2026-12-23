@@ -6,14 +6,14 @@ A small terminal dungeon crawler, in three versions:
 | --- | --- | --- | --- |
 | v1 | `dungeon-v1.bat` | Windows (cmd, PowerShell) | Original, simplest. Five floors. |
 | v2 | `dungeon-v2.bat` | Windows (cmd, PowerShell) | Colours, shop, stats, risky crits, saved scores. |
-| v3 | `dungeon-v3.py` | **Anywhere** Python 3.9+ runs | Classes, a boss, an oracle riddle, high-score board. Recommended. |
+| v3 | `dungeon-v3.py` | **Anywhere** Python 3.10+ runs | Classes, a boss, an oracle riddle, high-score board. Recommended. |
 
 ## Download (no Python needed)
 
 Go to the **Releases** page on GitHub. Each release is created automatically when a change to `dungeon-v1.bat`, `dungeon-v2.bat`, or `dungeon-v3.py` lands on `main`. Every release contains all three versions:
 
 - `dungeon-v1.bat` and `dungeon-v2.bat` (Windows)
-- `dungeon-v3.py` (any system with Python 3.9+)
+- `dungeon-v3.py` (any system with Python 3.10+)
 - v3 executables for your system, listed below
 
 | System | File |
@@ -34,7 +34,7 @@ Windows and macOS may warn that the file is from an unidentified developer. That
 
 ## Playing v3 from source (needs Python)
 
-v3 needs only Python 3.9 or newer, with no extra packages. It works in:
+v3 needs only Python 3.10 or newer, with no extra packages. It works in:
 
 - **Windows:** cmd.exe, PowerShell, and Windows Terminal
 - **macOS:** Terminal, iTerm2, and any other shell
