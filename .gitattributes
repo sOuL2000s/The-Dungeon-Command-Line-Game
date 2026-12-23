@@ -1,0 +1,5 @@
+# Normalise line endings in the repo; keep Windows batch files on CRLF.
+* text=auto
+*.bat text eol=crlf
+*.py text eol=lf
+*.md text eol=lf

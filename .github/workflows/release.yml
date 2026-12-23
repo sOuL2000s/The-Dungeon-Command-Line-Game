@@ -1,0 +1,137 @@
+name: Release
+
+# Automatic release. Runs when a push to main changes one of the game files:
+#   dungeon-v1.bat, dungeon-v2.bat, dungeon-v3.py
+# Each run builds the v3 executables for Windows, macOS (Intel and Apple Silicon)
+# and Linux, then publishes ONE GitHub Release containing every version:
+#   - dungeon-v1.bat, dungeon-v2.bat      (Windows batch versions)
+#   - dungeon-v3.py                       (Python source)
+#   - number-dungeon-*                    (v3 standalone executables)
+# The release tag (build-<number>) is created automatically; nothing to tag by hand.
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "dungeon-v1.bat"
+      - "dungeon-v2.bat"
+      - "dungeon-v3.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build v3 for ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            label: windows
+            stem: number-dungeon-windows
+            ext: ".exe"
+          - os: macos-13
+            label: macos-intel
+            stem: number-dungeon-macos-intel
+            ext: ""
+          - os: macos-latest
+            label: macos-arm
+            stem: number-dungeon-macos-arm
+            ext: ""
+          - os: ubuntu-latest
+            label: linux
+            stem: number-dungeon-linux
+            ext: ""
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run tests before building
+        run: python -m unittest discover -s tests -v
+
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pyinstaller
+
+      - name: Build executable
+        shell: bash
+        run: |
+          python -m PyInstaller --onefile --clean --noconfirm \
+            --name "${{ matrix.stem }}" dungeon-v3.py
+          test -f "dist/${{ matrix.stem }}${{ matrix.ext }}"
+
+      - name: Smoke-test the executable
+        shell: bash
+        run: |
+          printf '2\n\n4\n' | "./dist/${{ matrix.stem }}${{ matrix.ext }}" --no-color
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.stem }}${{ matrix.ext }}
+          path: dist/${{ matrix.stem }}${{ matrix.ext }}
+          if-no-files-found: error
+
+  publish:
+    name: Publish release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: built
+          merge-multiple: true
+
+      - name: Collect every version into one folder
+        shell: bash
+        run: |
+          mkdir -p release-files
+          cp built/number-dungeon-* release-files/
+          cp dungeon-v1.bat dungeon-v2.bat dungeon-v3.py release-files/
+          # Keep the batch files on Windows line endings and list what we ship.
+          ls -la release-files
+
+      - name: Choose a release tag and title
+        id: meta
+        shell: bash
+        run: |
+          VERSION=$(sed -n 's/^VERSION = "\(.*\)"/\1/p' dungeon-v3.py)
+          TAG="build-${GITHUB_RUN_NUMBER}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "title=Number Dungeon v${VERSION} (build ${GITHUB_RUN_NUMBER})" >> "$GITHUB_OUTPUT"
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          TITLE: ${{ steps.meta.outputs.title }}
+        run: |
+          cat > notes.md << NOTES
+          Automatic build from commit \`${GITHUB_SHA::7}\` on main.
+
+          ### What is in this release
+          - **dungeon-v1.bat** - Windows batch, original version (fixed)
+          - **dungeon-v2.bat** - Windows batch, colours and shop (fixed)
+          - **dungeon-v3.py** - Python source, cross-platform (needs Python 3.9+)
+          - **number-dungeon-windows.exe** - v3 for Windows, no Python needed
+          - **number-dungeon-macos-arm** - v3 for Apple Silicon Macs
+          - **number-dungeon-macos-intel** - v3 for Intel Macs
+          - **number-dungeon-linux** - v3 for Linux
+
+          Unsigned builds: Windows and macOS may show a warning the first time you run them.
+          NOTES
+          gh release create "$TAG" release-files/* \
+            --target "$GITHUB_SHA" \
+            --title "$TITLE" \
+            --notes-file notes.md
